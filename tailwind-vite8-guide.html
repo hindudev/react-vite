@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tailwind + Vite 8 Setup Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --warn: #fb923c;
+      --success: #4ade80;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --code-bg: #0d1117;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 60px 24px 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 56px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.25);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    h1 span.tw { color: var(--accent); }
+    h1 span.vite { color: var(--accent2); }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 400;
+      max-width: 480px;
+      line-height: 1.6;
+    }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: 28px; }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .step:nth-child(1) { animation-delay: 0.1s; }
+    .step:nth-child(2) { animation-delay: 0.2s; }
+    .step:nth-child(3) { animation-delay: 0.3s; }
+    .step:nth-child(4) { animation-delay: 0.4s; }
+    .step:nth-child(5) { animation-delay: 0.5s; }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .step-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .step-body { padding: 20px 24px; }
+
+    /* Code blocks */
+    .code-wrap {
+      background: var(--code-bg);
+      border: 1px solid #1e2433;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .code-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #0d1117;
+      border-bottom: 1px solid #1e2433;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .copy-btn {
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.2);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56,189,248,0.2);
+      border-color: var(--accent);
+    }
+
+    pre {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 16px;
+      overflow-x: auto;
+      color: #cdd6f4;
+    }
+
+    /* Syntax tokens */
+    .kw  { color: #cba6f7; }
+    .fn  { color: #89b4fa; }
+    .str { color: #a6e3a1; }
+    .cm  { color: #6c7086; font-style: italic; }
+    .imp { color: var(--accent); }
+    .pun { color: #89dceb; }
+    .var { color: #fab387; }
+
+    /* Warning / note callouts */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      margin-top: 14px;
+    }
+
+    .callout.warn {
+      background: rgba(251,146,60,0.08);
+      border: 1px solid rgba(251,146,60,0.2);
+      color: #fdba74;
+    }
+
+    .callout.info {
+      background: rgba(56,189,248,0.07);
+      border: 1px solid rgba(56,189,248,0.18);
+      color: #7dd3fc;
+    }
+
+    .callout.success {
+      background: rgba(74,222,128,0.07);
+      border: 1px solid rgba(74,222,128,0.18);
+      color: #86efac;
+    }
+
+    .callout-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* File path tag */
+    .filepath {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent2);
+      background: rgba(129,140,248,0.1);
+      border: 1px solid rgba(129,140,248,0.2);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      animation: fadeUp 0.6s ease 0.6s both;
+    }
+
+    footer span { color: var(--accent); }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* Scrollbar */
+    pre::-webkit-scrollbar { height: 4px; }
+    pre::-webkit-scrollbar-track { background: transparent; }
+    pre::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">SETUP GUIDE</div>
+    <h1>Install <span class="tw">Tailwind</span> with<br><span class="vite">Vite 8.0</span></h1>
+    <p class="subtitle">A quick reference for getting Tailwind CSS v4 running inside a Vite 8 + React project using the official Vite plugin.</p>
+  </header>
+
+  <div class="steps">
+
+    <!-- Step 1 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">01</div>
+        <div>
+          <div class="step-title">Install the packages</div>
+          <div class="step-desc">Use --legacy-peer-deps because @tailwindcss/vite doesn't declare Vite 8 support yet</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>TERMINAL</span>
+            <button class="copy-btn" onclick="copy(this, 'npm install tailwindcss @tailwindcss/vite --legacy-peer-deps')">COPY</button>
+          </div>
+          <pre>npm install tailwindcss @tailwindcss/vite <span class="var">--legacy-peer-deps</span></pre>
+        </div>
+        <div class="callout warn">
+          <span class="callout-icon">⚠</span>
+          <span>Without <code>--legacy-peer-deps</code> you'll get an <code>ERESOLVE</code> error because the plugin's peer dependency is declared for Vite ≤ 7.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">02</div>
+        <div>
+          <div class="step-title">Update vite.config.js</div>
+          <div class="step-desc">Register the Tailwind plugin alongside the React plugin</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <span class="filepath">vite.config.js</span>
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>JAVASCRIPT</span>
+            <button class="copy-btn" onclick="copy(this, `import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\nimport tailwindcss from '@tailwindcss/vite'\n\nexport default defineConfig({\n  plugins: [\n    react(),\n    tailwindcss(),\n  ],\n})`)">COPY</button>
+          </div>
+          <pre><span class="kw">import</span> { <span class="fn">defineConfig</span> } <span class="kw">from</span> <span class="str">'vite'</span>
+<span class="kw">import</span> <span class="var">react</span> <span class="kw">from</span> <span class="str">'@vitejs/plugin-react'</span>
+<span class="kw">import</span> <span class="var">tailwindcss</span> <span class="kw">from</span> <span class="str">'@tailwindcss/vite'</span>
+
+<span class="kw">export default</span> <span class="fn">defineConfig</span>({
+  <span class="imp">plugins</span>: [
+    <span class="fn">react</span>(),
+    <span class="fn">tailwindcss</span>(),
+  ],
+})</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">03</div>
+        <div>
+          <div class="step-title">Import Tailwind in your CSS</div>
+          <div class="step-desc">Replace (or add) the import at the top of your main CSS file</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <span class="filepath">src/index.css</span>
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>CSS</span>
+            <button class="copy-btn" onclick="copy(this, '@import \"tailwindcss\";')">COPY</button>
+          </div>
+          <pre><span class="imp">@import</span> <span class="str">"tailwindcss"</span>;</pre>
+        </div>
+        <div class="callout warn">
+          <span class="callout-icon">⚠</span>
+          <span>If you also use a Google Fonts <code>@import url(...)</code>, put it right after — or better yet, load fonts via a <code>&lt;link&gt;</code> tag in <code>index.html</code> to avoid PostCSS ordering errors.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">04</div>
+        <div>
+          <div class="step-title">Import the CSS in main.jsx</div>
+          <div class="step-desc">Make sure your CSS file is wired into the React entry point</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <span class="filepath">src/main.jsx</span>
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>JAVASCRIPT</span>
+            <button class="copy-btn" onclick="copy(this, `import { StrictMode } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport './index.css'\nimport App from './App.jsx'\n\ncreateRoot(document.getElementById('root')).render(\n  <StrictMode>\n    <App />\n  </StrictMode>,\n)`)">COPY</button>
+          </div>
+          <pre><span class="kw">import</span> { <span class="fn">StrictMode</span> } <span class="kw">from</span> <span class="str">'react'</span>
+<span class="kw">import</span> { <span class="fn">createRoot</span> } <span class="kw">from</span> <span class="str">'react-dom/client'</span>
+<span class="imp">import</span> <span class="str">'./index.css'</span>     <span class="cm">// ← this line is required</span>
+<span class="kw">import</span> <span class="var">App</span> <span class="kw">from</span> <span class="str">'./App.jsx'</span>
+
+<span class="fn">createRoot</span>(document.<span class="fn">getElementById</span>(<span class="str">'root'</span>)).<span class="fn">render</span>(
+  <span class="pun">&lt;</span><span class="fn">StrictMode</span><span class="pun">&gt;</span>
+    <span class="pun">&lt;</span><span class="var">App</span> <span class="pun">/&gt;</span>
+  <span class="pun">&lt;/</span><span class="fn">StrictMode</span><span class="pun">&gt;</span>,
+)</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step">
+      <div class="step-header">
+        <div class="step-num">05</div>
+        <div>
+          <div class="step-title">Run and verify</div>
+          <div class="step-desc">Start the dev server and test a Tailwind class</div>
+        </div>
+      </div>
+      <div class="step-body">
+        <div class="code-wrap">
+          <div class="code-label">
+            <span>TERMINAL</span>
+            <button class="copy-btn" onclick="copy(this, 'npm run dev')">COPY</button>
+          </div>
+          <pre>npm run dev</pre>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Then test Tailwind is working by adding a class anywhere:</div>
+          <div class="code-wrap">
+            <div class="code-label"><span>JSX</span></div>
+            <pre><span class="pun">&lt;</span><span class="fn">h1</span> <span class="imp">className</span>=<span class="str">"text-3xl font-bold text-sky-400"</span><span class="pun">&gt;</span>
+  Hello Tailwind!
+<span class="pun">&lt;/</span><span class="fn">h1</span><span class="pun">&gt;</span></pre>
+          </div>
+        </div>
+
+        <div class="callout success">
+          <span class="callout-icon">✓</span>
+          <span>If the text appears styled, Tailwind is working correctly with your Vite 8 project.</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <footer>
+    Tailwind <span>v4</span> · Vite <span>8.0.0</span> · React · 2026
+  </footer>
+
+</div>
+
+<script>
+  function copy(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'COPIED!';
+      btn.style.color = '#4ade80';
+      btn.style.borderColor = '#4ade80';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 1800);
+    });
+  }
+</script>
+</body>
+</html>
